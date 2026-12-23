@@ -1,0 +1,39 @@
+--- a/minilang/escape.py
++++ b/minilang/escape.py
+@@ -1,4 +1,4 @@
+-"""逃逸分析（基线版本，含三处待修复缺陷）。
++"""逃逸分析（参考解）。
+ 
+ 判定每个分配点（``new`` / 列表字面量）是否逃逸出创建它的栈帧。
+ 
+@@ -43,9 +43,9 @@
+ )
+ 
+ # 保留型内建：实参被存进全局表 ⇒ 逃逸。
+-RETAINING_BUILTINS = set()
++RETAINING_BUILTINS = {"global_store"}
+ # 不保留的内建：实参不逃逸。
+-PURE_BUILTINS = {"print", "len", "type_of", "global_len", "global_get", "global_store"}
++PURE_BUILTINS = {"print", "len", "type_of", "global_len", "global_get"}
+ 
+ ALLOC_DECISIONS: Dict[str, str] = {}
+ 
+@@ -189,7 +189,9 @@
+ 
+     def walk_expr(expr):
+         if isinstance(expr, ListLit):
++            s = _site(expr)
+             for item in expr.items:
++                add(s, item)
+                 walk_expr(item)
+         elif isinstance(expr, New):
+             for a in expr.args:
+@@ -288,7 +290,7 @@
+                         for idx, arg in enumerate(args):
+                             if idx >= len(callee_params):
+                                 break
+-                            if True:
++                            if idx in esc_params[callee]:
+                                 if mark(arg):
+                                     inner = True
+ 
