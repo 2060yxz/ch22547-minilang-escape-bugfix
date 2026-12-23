@@ -75,10 +75,7 @@ def _vars_of(expr) -> Set[str]:
     if isinstance(expr, Name):
         return {expr.id}
     if isinstance(expr, ListLit):
-        out: Set[str] = set()
-        for item in expr.items:
-            out |= _vars_of(item)
-        return out
+        return set()
     if isinstance(expr, New):
         out: Set[str] = set()
         for a in expr.args:
@@ -171,8 +168,9 @@ def _may_hold(facts: _Facts) -> Dict[str, Set[str]]:
 
     for var, expr in facts.assigns:
         got = _direct_sites(expr)
-        for v in _vars_of(expr):
-            got |= lm.get(v, set())
+        if not isinstance(expr, ListLit):
+            for v in _vars_of(expr):
+                got |= lm.get(v, set())
         lm[var] = lm.get(var, set()) | got
     return lm
 

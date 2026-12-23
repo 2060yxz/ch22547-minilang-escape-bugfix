@@ -1,0 +1,11 @@
+# MiniLang 评测题环境依赖锁
+#
+# 本题环境**无第三方依赖**：只用 Python 标准库（unittest / dataclasses / typing）。
+# 保留本文件以固定「依赖锁」这一交付约定（客户验收 AC1 要求含依赖锁）。
+#
+# 最低版本：Python >= 3.10
+# 实测环境：Python 3.13.5 (linux x86_64)
+#
+# 安装：
+#   python3 -m venv .venv && .venv/bin/pip install -r requirements.txt
+#   （本文件为空依赖集，安装命令成功返回即表示环境就绪）

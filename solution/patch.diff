@@ -18,7 +18,31 @@
  
  ALLOC_DECISIONS: Dict[str, str] = {}
  
-@@ -189,7 +189,9 @@
+@@ -75,7 +75,10 @@
+     if isinstance(expr, Name):
+         return {expr.id}
+     if isinstance(expr, ListLit):
+-        return set()
++        out: Set[str] = set()
++        for item in expr.items:
++            out |= _vars_of(item)
++        return out
+     if isinstance(expr, New):
+         out: Set[str] = set()
+         for a in expr.args:
+@@ -168,9 +171,8 @@
+ 
+     for var, expr in facts.assigns:
+         got = _direct_sites(expr)
+-        if not isinstance(expr, ListLit):
+-            for v in _vars_of(expr):
+-                got |= lm.get(v, set())
++        for v in _vars_of(expr):
++            got |= lm.get(v, set())
+         lm[var] = lm.get(var, set()) | got
+     return lm
+ 
+@@ -187,7 +189,9 @@
  
      def walk_expr(expr):
          if isinstance(expr, ListLit):
@@ -28,7 +52,7 @@
                  walk_expr(item)
          elif isinstance(expr, New):
              for a in expr.args:
-@@ -288,7 +290,7 @@
+@@ -286,7 +290,7 @@
                          for idx, arg in enumerate(args):
                              if idx >= len(callee_params):
                                  break

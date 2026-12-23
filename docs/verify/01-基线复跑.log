@@ -1,0 +1,98 @@
+# 全新环境从零复跑日志（基线状态）
+
+$ date -u
+Wed Dec 23 03:26:54 UTC 2026
+
+$ python3 --version
+Python 3.13.5
+
+$ uv venv .venv   # 本机 ensurepip 缺失，改用 uv 建 venv（stdlib-only，依赖集为空）
+Creating virtual environment at: .venv
+Activate with: source .venv/bin/activate
+
+$ uv pip install --python .venv/bin/python -r requirements.txt
+warning: Requirements file `requirements.txt` does not contain any dependencies
+Checked in 0.69ms
+
+$ .venv/bin/python -m unittest discover -s tests -t . -v
+test_arithmetic_and_fields (tests.test_escape.TestBaselineSemantics.test_arithmetic_and_fields) ... ok
+test_returned_object_is_heap (tests.test_escape.TestBaselineSemantics.test_returned_object_is_heap) ... ok
+test_use_after_free_is_detected (tests.test_escape.TestBaselineSemantics.test_use_after_free_is_detected) ... ok
+test_while_loop (tests.test_escape.TestBaselineSemantics.test_while_loop) ... ok
+test_global_store_argument_not_frame_allocated (tests.test_escape.TestGlobalStoreArgEscapes.test_global_store_argument_not_frame_allocated) ... ERROR
+test_global_store_argument_survives_frame_exit (tests.test_escape.TestGlobalStoreArgEscapes.test_global_store_argument_survives_frame_exit) ... ERROR
+test_list_element_is_not_frame_allocated (tests.test_escape.TestListElementEscapes.test_list_element_is_not_frame_allocated) ... ok
+test_list_element_survives_frame_exit (tests.test_escape.TestListElementEscapes.test_list_element_survives_frame_exit) ... ok
+test_local_call_arg_stays_on_frame (tests.test_escape.TestLocalCallArgDoesNotEscape.test_local_call_arg_stays_on_frame) ... FAIL
+test_local_call_output (tests.test_escape.TestLocalCallArgDoesNotEscape.test_local_call_output) ... ok
+
+======================================================================
+ERROR: test_global_store_argument_not_frame_allocated (tests.test_escape.TestGlobalStoreArgEscapes.test_global_store_argument_not_frame_allocated)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/rakazo/work/ch22547/env/tests/test_escape.py", line 79, in test_global_store_argument_not_frame_allocated
+    res = run(GLOBAL_STORE_SRC)
+          ^^^^^^^^^^^^^^^^^^^^^
+  File "/home/rakazo/work/ch22547/env/tests/test_escape.py", line 27, in run
+    return Interp(parse_program(src)).run()
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/rakazo/work/ch22547/env/tests/../minilang/interp.py", line 94, in run
+    self.invoke(main_fn, [])
+  File "/home/rakazo/work/ch22547/env/tests/../minilang/interp.py", line 213, in invoke
+    self.exec_stmt(st, callee_frame)
+  File "/home/rakazo/work/ch22547/env/tests/../minilang/interp.py", line 107, in exec_stmt
+    frame.locals[st.name] = self.eval(st.value, frame)
+                            ^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/rakazo/work/ch22547/env/tests/../minilang/interp.py", line 181, in eval
+    return self.call(expr, frame)
+           ^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/rakazo/work/ch22547/env/tests/../minilang/interp.py", line 190, in call
+    return self.builtin(name, args)
+           ^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/rakazo/work/ch22547/env/tests/../minilang/interp.py", line 294, in builtin
+    self.check_alive(got)
+  File "/home/rakazo/work/ch22547/env/tests/../minilang/interp.py", line 243, in check_alive
+    raise UseAfterFreeError(
+minilang.interp.UseAfterFreeError: object #1 (Box) was freed with its frame but is still referenced
+
+======================================================================
+ERROR: test_global_store_argument_survives_frame_exit (tests.test_escape.TestGlobalStoreArgEscapes.test_global_store_argument_survives_frame_exit)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/rakazo/work/ch22547/env/tests/test_escape.py", line 75, in test_global_store_argument_survives_frame_exit
+    res = run(GLOBAL_STORE_SRC)
+          ^^^^^^^^^^^^^^^^^^^^^
+  File "/home/rakazo/work/ch22547/env/tests/test_escape.py", line 27, in run
+    return Interp(parse_program(src)).run()
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/rakazo/work/ch22547/env/tests/../minilang/interp.py", line 94, in run
+    self.invoke(main_fn, [])
+  File "/home/rakazo/work/ch22547/env/tests/../minilang/interp.py", line 213, in invoke
+    self.exec_stmt(st, callee_frame)
+  File "/home/rakazo/work/ch22547/env/tests/../minilang/interp.py", line 107, in exec_stmt
+    frame.locals[st.name] = self.eval(st.value, frame)
+                            ^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/rakazo/work/ch22547/env/tests/../minilang/interp.py", line 181, in eval
+    return self.call(expr, frame)
+           ^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/rakazo/work/ch22547/env/tests/../minilang/interp.py", line 190, in call
+    return self.builtin(name, args)
+           ^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/rakazo/work/ch22547/env/tests/../minilang/interp.py", line 294, in builtin
+    self.check_alive(got)
+  File "/home/rakazo/work/ch22547/env/tests/../minilang/interp.py", line 243, in check_alive
+    raise UseAfterFreeError(
+minilang.interp.UseAfterFreeError: object #1 (Box) was freed with its frame but is still referenced
+
+======================================================================
+FAIL: test_local_call_arg_stays_on_frame (tests.test_escape.TestLocalCallArgDoesNotEscape.test_local_call_arg_stays_on_frame)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/rakazo/work/ch22547/env/tests/test_escape.py", line 104, in test_local_call_arg_stays_on_frame
+    self.assertEqual(
+AssertionError: 1 != 0 : 不保留实参的本地调用不应把对象提升到堆（基线缺陷导致 GC 压力上升）
+
+----------------------------------------------------------------------
+Ran 10 tests in 0.003s
+
+FAILED (failures=1, errors=2)

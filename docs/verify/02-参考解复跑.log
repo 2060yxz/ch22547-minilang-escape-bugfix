@@ -1,0 +1,27 @@
+# 全新环境从零复跑日志（应用参考解后）
+
+$ date -u
+Wed Dec 23 03:31:01 UTC 2026
+
+$ uv venv .venv && uv pip install --python .venv/bin/python -r requirements.txt
+Activate with: source .venv/bin/activate
+Checked in 0.66ms
+
+$ cp ../solution/escape_fixed.py minilang/escape.py   # 应用参考解
+
+$ .venv/bin/python -m unittest discover -s tests -t . -v
+test_arithmetic_and_fields (tests.test_escape.TestBaselineSemantics.test_arithmetic_and_fields) ... ok
+test_returned_object_is_heap (tests.test_escape.TestBaselineSemantics.test_returned_object_is_heap) ... ok
+test_use_after_free_is_detected (tests.test_escape.TestBaselineSemantics.test_use_after_free_is_detected) ... ok
+test_while_loop (tests.test_escape.TestBaselineSemantics.test_while_loop) ... ok
+test_global_store_argument_not_frame_allocated (tests.test_escape.TestGlobalStoreArgEscapes.test_global_store_argument_not_frame_allocated) ... ok
+test_global_store_argument_survives_frame_exit (tests.test_escape.TestGlobalStoreArgEscapes.test_global_store_argument_survives_frame_exit) ... ok
+test_list_element_is_not_frame_allocated (tests.test_escape.TestListElementEscapes.test_list_element_is_not_frame_allocated) ... ok
+test_list_element_survives_frame_exit (tests.test_escape.TestListElementEscapes.test_list_element_survives_frame_exit) ... ok
+test_local_call_arg_stays_on_frame (tests.test_escape.TestLocalCallArgDoesNotEscape.test_local_call_arg_stays_on_frame) ... ok
+test_local_call_output (tests.test_escape.TestLocalCallArgDoesNotEscape.test_local_call_output) ... ok
+
+----------------------------------------------------------------------
+Ran 10 tests in 0.002s
+
+OK
