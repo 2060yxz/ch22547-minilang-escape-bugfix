@@ -1,0 +1,14 @@
+{
+ "model": "deepseek-v4.1-flash-1017",
+ "backend": "Rakazo agent 通道（平台默认模型，非本地 GGUF）",
+ "params": {
+  "temperature": null,
+  "max_tokens": null,
+  "note": "平台默认，不可调"
+ },
+ "output_capture": "该模型经 agent 通道直接在被试工作区改文件，未产生可粘贴的聊天文本；raw_output.txt 记录其产出的 unified diff（即全部改动），逐字保留未清洗",
+ "duration_s": null,
+ "basis": "仅给 task.md + solution/escape_baseline.py 全文 + 硬性约束；未提供 solution/escape_fixed.py、rubric.md、scripts/verify.py",
+ "disclosure": "被试模型与出题者为同一模型实例；且 task.md §2 逐条写出三处缺陷的位置与因果 ⇒ 本次得分只能视为「已知解法前提下的上界」，不构成独立盲测",
+ "at": "2026-12-23T04:5xZ"
+}

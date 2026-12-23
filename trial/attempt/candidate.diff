@@ -1,0 +1,37 @@
+diff --git a/env/minilang/escape.py b/env/minilang/escape.py
+index 95219d1..43694c8 100644
+--- a/env/minilang/escape.py
++++ b/env/minilang/escape.py
+@@ -43,9 +43,9 @@ from .ast import (
+ )
+ 
+ # 保留型内建：实参被存进全局表 ⇒ 逃逸。
+-RETAINING_BUILTINS = set()
++RETAINING_BUILTINS = {"global_store"}
+ # 不保留的内建：实参不逃逸。
+-PURE_BUILTINS = {"print", "len", "type_of", "global_len", "global_get", "global_store"}
++PURE_BUILTINS = {"print", "len", "type_of", "global_len", "global_get"}
+ 
+ ALLOC_DECISIONS: Dict[str, str] = {}
+ 
+@@ -205,6 +205,10 @@ def _contents(facts: _Facts, lm: Dict[str, Set[str]]) -> Dict[str, Set[str]]:
+             walk_expr(expr.right)
+ 
+     for var, expr in facts.assigns:
++        # R5：列表字面量 [item] 的元素与列表容器建立持有边
++        if isinstance(expr, ListLit):
++            for item in expr.items:
++                add(_site(expr), item)
+         walk_expr(expr)
+     for objvar, expr in facts.fields:
+         for target in lm.get(objvar, set()):
+@@ -286,7 +290,8 @@ def analyze_program() -> Dict[str, str]:
+                         for idx, arg in enumerate(args):
+                             if idx >= len(callee_params):
+                                 break
+-                            if True:
++                            # R4：仅当 g 的第 i 个形参在 g 内逃逸，第 i 个实参才传染
++                            if idx in esc_params[callee]:
+                                 if mark(arg):
+                                     inner = True
+ 
