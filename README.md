@@ -5,7 +5,7 @@
 本仓是「编译器/解释器 · 逃逸分析误判」这一选题的早期备选稿。22547 单正式交付包在：
 
 - 仓库：<https://github.com/2060yxz/ch22547-compiler-bugfix>
-- 交付 commit：`b17d1bd04a61240bed66b724a7096f704361c53d`
+- 交付 commit：**main 最新**（2026-12-24 核验时 HEAD `b5c27e039565d0ed8bc87304db546a73ae029647`，此后不逐笔跟更）
 - 包内：`task/` 题面、`env/project/` 可运行缺陷工程、`solution/perf-104.patch` 参考解、
   `rubric/` 判据与 Blocking、`trial/` 强模型试做与判分、`docs/sources-and-license.md` 来源授权、
   `scripts/verify.sh` 一键复验、`AC对照与复跑.md` 四条验收标准逐条落点。
